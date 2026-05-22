@@ -1,0 +1,15 @@
+{
+  "name": "speed-to-lead-gym",
+  "version": "1.0.0",
+  "description": "Automated speed-to-lead tool for local gyms — built by RiosAI Automations",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.9",
+    "twilio": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.3"
+  }
+}

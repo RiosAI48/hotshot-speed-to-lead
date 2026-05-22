@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dispatch Dashboard — RiosAI Automations</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0B1F3A;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      padding: 32px 20px 48px;
+    }
+
+    /* ── Header ── */
+    .top-bar {
+      max-width: 1200px;
+      margin: 0 auto 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #E8600A;
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: 24px; font-weight: 800; color: #ffffff; margin-bottom: 2px; }
+
+    .subheading { font-size: 13px; color: #5a7a9a; }
+
+    .export-btn {
+      background-color: #112642;
+      border: 1px solid #1e3a5c;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      align-self: center;
+      transition: background-color 0.2s, border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .export-btn:hover { background-color: #1a3a5a; border-color: #E8600A; color: #E8600A; }
+
+    /* ── Summary bar ── */
+    .stats-row {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background-color: #112642;
+      border: 1px solid #1e3a5c;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #5a7a9a;
+      margin-bottom: 8px;
+    }
+
+    .stat-value { font-size: 30px; font-weight: 800; }
+    .stat-value.orange { color: #E8600A; }
+    .stat-value.blue   { color: #4a9eff; }
+    .stat-value.green  { color: #44cc77; }
+    .stat-value.red    { color: #ff4444; }
+
+    /* ── Refresh note ── */
+    .meta-row {
+      max-width: 1200px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .refresh-note { font-size: 11px; color: #2a4a6a; }
+
+    /* ── Table wrapper ── */
+    .table-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      background-color: #112642;
+      border: 1px solid #1e3a5c;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid #1e3a5c;
+    }
+
+    .table-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #5a7a9a;
+    }
+
+    .live-badge {
+      background-color: #E8600A;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* Desktop table */
+    .desktop-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+
+    .desktop-table thead th {
+      background-color: #0d1e33;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #3a5a7a;
+      padding: 12px 16px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .desktop-table tbody tr {
+      border-top: 1px solid #152e4a;
+      transition: background-color 0.15s;
+    }
+
+    .desktop-table tbody tr:hover { background-color: #142a44; }
+
+    .desktop-table tbody td {
+      padding: 13px 16px;
+      font-size: 13px;
+      color: #c0d4e8;
+      vertical-align: middle;
+    }
+
+    .name-cell   { font-weight: 600; color: #ffffff; white-space: nowrap; }
+    .phone-cell  { font-family: monospace; font-size: 12px; color: #8aabbf; white-space: nowrap; }
+    .loc-cell    { font-size: 12px; color: #8aabbf; max-width: 130px; }
+    .type-cell   { font-size: 12px; color: #c0d4e8; }
+    .weight-cell { font-size: 12px; color: #8aabbf; white-space: nowrap; }
+    .date-cell   { font-size: 12px; color: #8aabbf; white-space: nowrap; }
+    .time-cell   { font-size: 11px; color: #3a5a7a; white-space: nowrap; }
+
+    /* Status dropdown */
+    .status-select {
+      background-color: #0d1e33;
+      border: 1px solid #1e3a5c;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 8px;
+      cursor: pointer;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 140px;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .status-select:focus              { border-color: #E8600A; }
+    .status-select.s-new-request      { border-color: #4a9eff; color: #4a9eff; }
+    .status-select.s-dispatcher-notified { border-color: #E8600A; color: #E8600A; }
+    .status-select.s-load-confirmed   { border-color: #44cc77; color: #44cc77; }
+    .status-select.s-in-transit       { border-color: #f0c040; color: #f0c040; }
+    .status-select.s-delivered        { border-color: #44cc77; color: #44cc77; }
+    .status-select.s-cancelled        { border-color: #ff4444; color: #ff4444; }
+
+    /* Mobile cards */
+    .mobile-cards { display: none; }
+
+    .lead-card {
+      border-top: 1px solid #152e4a;
+      padding: 16px 18px;
+    }
+
+    .lead-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .lead-card-name { font-weight: 700; font-size: 15px; color: #ffffff; }
+    .lead-card-time { font-size: 11px; color: #3a5a7a; white-space: nowrap; }
+
+    .lead-card-detail {
+      font-size: 13px;
+      color: #8aabbf;
+      margin-bottom: 4px;
+    }
+
+    .lead-card-detail strong { color: #c0d4e8; }
+    .lead-card-bottom { margin-top: 12px; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 56px 24px; }
+    .empty-state p { font-size: 15px; margin-bottom: 6px; color: #5a7a9a; }
+    .empty-state span { font-size: 13px; color: #3a5a7a; }
+    .empty-state a { color: #E8600A; text-decoration: none; }
+
+    .new-row { animation: highlight 2s ease-out; }
+
+    @keyframes highlight {
+      from { background-color: rgba(232, 96, 10, 0.12); }
+      to   { background-color: transparent; }
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 700px) {
+      body { padding: 20px 14px 40px; }
+      h1 { font-size: 20px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .stat-value { font-size: 24px; }
+      .desktop-table { display: none; }
+      .mobile-cards { display: block; }
+      .table-header { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div>
+      <div class="brand">RiosAI Automations</div>
+      <h1 id="page-title">Dispatch Dashboard</h1>
+      <p class="subheading">Live Load Request Management</p>
+    </div>
+    <div style="display:flex;gap:10px;align-self:center;">
+      <a href="/settings" style="background:#112642;border:1px solid #1e3a5c;color:#8aabbf;font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px;text-decoration:none;white-space:nowrap;transition:border-color 0.2s,color 0.2s;" onmouseover="this.style.borderColor='#E8600A';this.style.color='#E8600A'" onmouseout="this.style.borderColor='#1e3a5c';this.style.color='#8aabbf'">⚙ Settings</a>
+      <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Requests</div>
+      <div class="stat-value orange" id="stat-total">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">New</div>
+      <div class="stat-value blue" id="stat-new">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Confirmed</div>
+      <div class="stat-value green" id="stat-confirmed">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Cancelled</div>
+      <div class="stat-value red" id="stat-cancelled">—</div>
+    </div>
+  </div>
+
+  <div class="meta-row">
+    <span class="refresh-note" id="refresh-note">Auto-refreshes every 30s</span>
+  </div>
+
+  <div class="table-wrapper">
+    <div class="table-header">
+      <span class="table-title">Load Requests</span>
+      <span class="live-badge">LIVE</span>
+    </div>
+
+    <!-- Desktop -->
+    <table class="desktop-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Load Type</th>
+          <th>Pickup</th>
+          <th>Delivery</th>
+          <th>Weight</th>
+          <th>Date Needed</th>
+          <th>Submitted</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="leads-body">
+        <tr><td colspan="9"><div class="empty-state"><p>Loading...</p></div></td></tr>
+      </tbody>
+    </table>
+
+    <!-- Mobile -->
+    <div class="mobile-cards" id="mobile-cards">
+      <div class="empty-state"><p>Loading...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const STATUS_OPTIONS = [
+      { value: 'new-request',          label: 'New Request' },
+      { value: 'dispatcher-notified',  label: 'Dispatcher Notified' },
+      { value: 'load-confirmed',       label: 'Load Confirmed' },
+      { value: 'in-transit',           label: 'In Transit' },
+      { value: 'delivered',            label: 'Delivered' },
+      { value: 'cancelled',            label: 'Cancelled' },
+    ];
+
+    function getStatuses() {
+      try { return JSON.parse(localStorage.getItem('dispatch-statuses') || '{}'); } catch { return {}; }
+    }
+
+    function saveStatus(key, status) {
+      const all = getStatuses();
+      all[key] = status;
+      localStorage.setItem('dispatch-statuses', JSON.stringify(all));
+
+      // Also persist to server so daily summary can read statuses
+      fetch('/api/save-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key, status }),
+      }).catch(() => {});
+
+      updateSummary();
+    }
+
+    function leadKey(lead) { return `${lead.email}__${lead.timestamp}`; }
+
+    function getLeadStatus(lead) {
+      return getStatuses()[leadKey(lead)] || 'new-request';
+    }
+
+    let allLeads = [];
+
+    function updateSummary() {
+      const statuses = getStatuses();
+      let newCount = 0, confirmedCount = 0, cancelledCount = 0;
+      allLeads.forEach(lead => {
+        const s = statuses[leadKey(lead)] || 'new-request';
+        if (s === 'new-request') newCount++;
+        else if (s === 'load-confirmed' || s === 'delivered') confirmedCount++;
+        else if (s === 'cancelled') cancelledCount++;
+      });
+      document.getElementById('stat-total').textContent     = allLeads.length;
+      document.getElementById('stat-new').textContent       = newCount;
+      document.getElementById('stat-confirmed').textContent = confirmedCount;
+      document.getElementById('stat-cancelled').textContent = cancelledCount;
+    }
+
+    function statusSelectHTML(lead, selectId) {
+      const current = getLeadStatus(lead);
+      const opts = STATUS_OPTIONS.map(o =>
+        `<option value="${o.value}"${current === o.value ? ' selected' : ''}>${o.label}</option>`
+      ).join('');
+      return `<select class="status-select s-${current}" id="${selectId}" onchange="onStatusChange(this,'${escAttr(JSON.stringify({e:lead.email,t:lead.timestamp}))}')">${opts}</select>`;
+    }
+
+    function onStatusChange(el, keyJson) {
+      const { e, t } = JSON.parse(keyJson);
+      saveStatus(leadKey({ email: e, timestamp: t }), el.value);
+      el.className = `status-select s-${el.value}`;
+    }
+
+    let previousCount = null;
+
+    function renderLeads(leads) {
+      const isNew = previousCount !== null && leads.length > previousCount;
+      const tbody = document.getElementById('leads-body');
+      const mobileEl = document.getElementById('mobile-cards');
+
+      if (leads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><p>No load requests yet.</p><span>Submit the form at <a href="/">localhost:3000</a>.</span></div></td></tr>`;
+        mobileEl.innerHTML = `<div class="empty-state"><p>No load requests yet.</p><span>Submit the form at <a href="/">localhost:3000</a>.</span></div>`;
+        return;
+      }
+
+      tbody.innerHTML = leads.map((lead, i) => {
+        const sid = `sel-${i}`;
+        return `<tr class="${isNew && i === 0 ? 'new-row' : ''}">
+          <td class="name-cell">${esc(lead.firstName)} ${esc(lead.lastName)}</td>
+          <td class="phone-cell">${esc(lead.phone)}</td>
+          <td class="type-cell">${esc(lead.loadType || '—')}</td>
+          <td class="loc-cell">${esc(lead.pickupLocation || '—')}</td>
+          <td class="loc-cell">${esc(lead.deliveryLocation || '—')}</td>
+          <td class="weight-cell">${esc(lead.estimatedWeight || '—')}</td>
+          <td class="date-cell">${esc(lead.dateNeeded || '—')}</td>
+          <td class="time-cell">${esc(lead.timestamp)}</td>
+          <td>${statusSelectHTML(lead, sid)}</td>
+        </tr>`;
+      }).join('');
+
+      mobileEl.innerHTML = leads.map((lead, i) => {
+        const sid = `msel-${i}`;
+        return `<div class="lead-card${isNew && i === 0 ? ' new-row' : ''}">
+          <div class="lead-card-top">
+            <div class="lead-card-name">${esc(lead.firstName)} ${esc(lead.lastName)}</div>
+            <div class="lead-card-time">${esc(lead.timestamp)}</div>
+          </div>
+          <div class="lead-card-detail">${esc(lead.phone)}</div>
+          <div class="lead-card-detail"><strong>Load:</strong> ${esc(lead.loadType || '—')}</div>
+          <div class="lead-card-detail"><strong>From:</strong> ${esc(lead.pickupLocation || '—')}</div>
+          <div class="lead-card-detail"><strong>To:</strong> ${esc(lead.deliveryLocation || '—')}</div>
+          <div class="lead-card-detail"><strong>Weight:</strong> ${esc(lead.estimatedWeight || '—')} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(lead.dateNeeded || '—')}</div>
+          <div class="lead-card-bottom">${statusSelectHTML(lead, sid)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    async function loadLeads() {
+      try {
+        const res = await fetch('/api/leads');
+        allLeads = await res.json();
+        renderLeads(allLeads);
+        updateSummary();
+        previousCount = allLeads.length;
+        const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('refresh-note').textContent = `Last updated ${now} · Auto-refreshes every 30s`;
+      } catch (err) {
+        console.error('Failed to load:', err);
+      }
+    }
+
+    function exportCSV() {
+      const statuses = getStatuses();
+      const rows = [['First Name','Last Name','Phone','Email','Load Type','Pickup','Delivery','Weight','Date Needed','Special Instructions','Submitted','Status']];
+      allLeads.forEach(lead => {
+        const statusVal = statuses[leadKey(lead)] || 'new-request';
+        const statusLabel = STATUS_OPTIONS.find(o => o.value === statusVal)?.label || statusVal;
+        rows.push([
+          lead.firstName, lead.lastName, lead.phone, lead.email,
+          lead.loadType || '', lead.pickupLocation || '', lead.deliveryLocation || '',
+          lead.estimatedWeight || '', lead.dateNeeded || '',
+          lead.specialInstructions || '', lead.timestamp, statusLabel,
+        ]);
+      });
+      const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href = url;
+      a.download = `load-requests-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function escAttr(str) {
+      return String(str ?? '').replace(/'/g,"&#39;").replace(/"/g,'&quot;');
+    }
+
+    loadLeads();
+    setInterval(loadLeads, 30000);
+  </script>
+</body>
+</html>

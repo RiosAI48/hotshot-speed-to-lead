@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Dispatch Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0B1F3A;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      padding: 32px 20px 60px;
+    }
+
+    /* ── Header ── */
+    .top-bar {
+      max-width: 900px;
+      margin: 0 auto 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #E8600A; margin-bottom: 4px; }
+    h1 { font-size: 22px; font-weight: 800; }
+    .subheading { font-size: 13px; color: #5a7a9a; margin-top: 2px; }
+
+    .back-btn {
+      background: #112642;
+      border: 1px solid #1e3a5c;
+      color: #8aabbf;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      align-self: center;
+      transition: border-color 0.2s, color 0.2s;
+      font-family: inherit;
+    }
+    .back-btn:hover { border-color: #E8600A; color: #E8600A; }
+
+    /* ── Tabs ── */
+    .tabs {
+      max-width: 900px;
+      margin: 0 auto 24px;
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid #1e3a5c;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #5a7a9a;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px 12px;
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: color 0.2s, border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .tab-btn.active { color: #E8600A; border-bottom-color: #E8600A; }
+    .tab-btn:hover:not(.active) { color: #ffffff; }
+
+    .tab-panel { display: none; max-width: 900px; margin: 0 auto; }
+    .tab-panel.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: #112642;
+      border: 1px solid #1e3a5c;
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #5a7a9a;
+      margin-bottom: 20px;
+    }
+
+    /* ── Form elements ── */
+    .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 160px; margin-bottom: 16px; }
+    .form-group.full { flex: none; width: 100%; }
+
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #8aabbf;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"], input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+      width: 100%;
+      background: #0d2036;
+      border: 1px solid #1e3a5c;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 15px;
+      padding: 11px 13px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: #E8600A; }
+    input::placeholder, textarea::placeholder { color: #3a5a70; }
+    textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238aabbf' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+      padding-right: 34px;
+    }
+
+    select option { background: #0d2036; }
+
+    .input-prefix {
+      position: relative;
+    }
+
+    .input-prefix span {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8aabbf;
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .input-prefix input { padding-left: 26px; }
+
+    /* ── Toggle for price mode ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toggle-label { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #8aabbf; }
+
+    .toggle-options { display: flex; gap: 8px; }
+
+    .toggle-opt {
+      background: #0d2036;
+      border: 1px solid #1e3a5c;
+      border-radius: 6px;
+      color: #8aabbf;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .toggle-opt.selected { background: #E8600A; border-color: #E8600A; color: #ffffff; }
+
+    #range-pct-group { transition: opacity 0.2s; }
+    #range-pct-group.hidden { opacity: 0; pointer-events: none; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: #E8600A;
+      border: none;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 24px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover { background: #cf540a; }
+
+    .btn-secondary {
+      background: #0d2036;
+      border: 1px solid #1e3a5c;
+      border-radius: 8px;
+      color: #8aabbf;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: #E8600A; color: #E8600A; }
+
+    .btn-danger {
+      background: none;
+      border: 1px solid #3a2020;
+      border-radius: 6px;
+      color: #cc4444;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-danger:hover { border-color: #ff4444; background: #2a1010; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a4a1a;
+      border: 1px solid #2d6a2d;
+      border-radius: 8px;
+      color: #44cc77;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 24px;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 999;
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Customers table ── */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+
+    thead th {
+      background: #0d1e33;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #3a5a7a;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    tbody tr { border-top: 1px solid #152e4a; }
+    tbody tr:hover { background: #132440; }
+
+    tbody td {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #c0d4e8;
+      vertical-align: middle;
+    }
+
+    .td-actions { display: flex; gap: 8px; }
+
+    .empty-table {
+      text-align: center;
+      padding: 40px 20px;
+      color: #3a5a7a;
+      font-size: 14px;
+    }
+
+    /* Inline edit row */
+    .edit-row td { background: #0d2036; padding: 10px 8px; }
+    .edit-row input, .edit-row textarea { font-size: 13px; padding: 8px 10px; }
+
+    /* ── Section label in customers ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #E8600A;
+      margin-bottom: 16px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .card { padding: 20px 16px; }
+      h1 { font-size: 18px; }
+      .form-row { flex-direction: column; gap: 0; }
+      .form-group { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div>
+      <div class="brand">RiosAI Automations</div>
+      <h1>Settings</h1>
+      <p class="subheading">Manage rates and customers</p>
+    </div>
+    <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('rates')">Rates</button>
+    <button class="tab-btn" onclick="switchTab('customers')">Customers</button>
+  </div>
+
+  <!-- ══ RATES TAB ══ -->
+  <div id="tab-rates" class="tab-panel active">
+
+    <div class="card">
+      <div class="card-title">Base Rates</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="field-label">Base Rate Per Mile ($)</label>
+          <div class="input-prefix"><span>$</span><input type="number" id="baseRatePerMile" step="0.25" min="0" placeholder="6.50" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Fuel Surcharge ($)</label>
+          <div class="input-prefix"><span>$</span><input type="number" id="fuelSurcharge" step="5" min="0" placeholder="45" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Weight Surcharges</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="field-label">Under 5,000 lbs ($)</label>
+          <div class="input-prefix"><span>$</span><input type="number" id="w-under5000" step="5" min="0" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">5,000 – 10,000 lbs ($)</label>
+          <div class="input-prefix"><span>$</span><input type="number" id="w-5000to10000" step="5" min="0" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">10,000 – 20,000 lbs ($)</label>
+          <div class="input-prefix"><span>$</span><input type="number" id="w-10000to20000" step="5" min="0" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">20,000 – 26,000 lbs ($)</label>
+          <div class="input-prefix"><span>$</span><input type="number" id="w-20000to26000" step="5" min="0" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Over 26,000 lbs ($)</label>
+          <div class="input-prefix"><span>$</span><input type="number" id="w-over26000" step="5" min="0" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Price Display</div>
+      <div class="toggle-row">
+        <span class="toggle-label">Display Mode</span>
+        <div class="toggle-options">
+          <button class="toggle-opt selected" id="mode-range" onclick="setPriceMode('range')">Range</button>
+          <button class="toggle-opt" id="mode-exact" onclick="setPriceMode('exact')">Exact</button>
+        </div>
+      </div>
+      <div class="form-group" id="range-pct-group">
+        <label class="field-label">Range Variance (%)</label>
+        <input type="number" id="priceRangePercent" step="1" min="1" max="50" placeholder="10" />
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="saveRates()">Save Rates</button>
+  </div>
+
+  <!-- ══ CUSTOMERS TAB ══ -->
+  <div id="tab-customers" class="tab-panel">
+
+    <div class="card">
+      <div class="card-title">Customer List</div>
+      <div class="table-wrap">
+        <table id="customer-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Contact</th>
+              <th>Phone</th>
+              <th>Custom Rate</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customer-tbody">
+            <tr><td colspan="6"><div class="empty-table">Loading customers...</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Add New Customer</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="field-label">Company Name *</label>
+          <input type="text" id="new-companyName" placeholder="Acme Oilfield Services" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Contact Name</label>
+          <input type="text" id="new-contactName" placeholder="Jane Doe" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="field-label">Phone</label>
+          <input type="tel" id="new-phone" placeholder="(713) 555-0100" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Email</label>
+          <input type="email" id="new-email" placeholder="jane@company.com" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Billing Email</label>
+          <input type="email" id="new-billingEmail" placeholder="billing@company.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="field-label">Custom Rate/Mile ($) <span style="color:#3a5a7a;text-transform:none;letter-spacing:0;font-weight:400">blank = standard</span></label>
+          <div class="input-prefix"><span>$</span><input type="number" id="new-ratePerMile" step="0.25" min="0" placeholder="6.50" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Custom Fuel Surcharge ($) <span style="color:#3a5a7a;text-transform:none;letter-spacing:0;font-weight:400">blank = standard</span></label>
+          <div class="input-prefix"><span>$</span><input type="number" id="new-fuelSurcharge" step="5" min="0" placeholder="" /></div>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label class="field-label">Notes</label>
+        <textarea id="new-notes" placeholder="Gate codes, payment terms, preferences..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="addCustomer()">Save Customer</button>
+    </div>
+  </div>
+
+  <div id="toast">Rates saved successfully</div>
+
+  <script>
+    // ── Tab switching ──
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.textContent.toLowerCase().includes(name)) b.classList.add('active');
+      });
+    }
+
+    // ── Toast ──
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // ── Price mode toggle ──
+    let priceMode = 'range';
+    function setPriceMode(mode) {
+      priceMode = mode;
+      document.getElementById('mode-range').classList.toggle('selected', mode === 'range');
+      document.getElementById('mode-exact').classList.toggle('selected', mode === 'exact');
+      document.getElementById('range-pct-group').classList.toggle('hidden', mode === 'exact');
+    }
+
+    // ── Load rates ──
+    async function loadRates() {
+      try {
+        const cfg = await fetch('/api/pricing-config').then(r => r.json());
+        document.getElementById('baseRatePerMile').value   = cfg.baseRatePerMile ?? '';
+        document.getElementById('fuelSurcharge').value     = cfg.fuelSurcharge   ?? '';
+        document.getElementById('w-under5000').value       = cfg.weightSurcharges?.under5000    ?? '';
+        document.getElementById('w-5000to10000').value     = cfg.weightSurcharges?.['5000to10000']   ?? '';
+        document.getElementById('w-10000to20000').value    = cfg.weightSurcharges?.['10000to20000']  ?? '';
+        document.getElementById('w-20000to26000').value    = cfg.weightSurcharges?.['20000to26000']  ?? '';
+        document.getElementById('w-over26000').value       = cfg.weightSurcharges?.over26000    ?? '';
+        document.getElementById('priceRangePercent').value = cfg.priceRangePercent ?? 10;
+        setPriceMode(cfg.priceDisplayMode || 'range');
+      } catch (err) { console.error('Failed to load rates:', err); }
+    }
+
+    async function saveRates() {
+      const body = {
+        baseRatePerMile:   parseFloat(document.getElementById('baseRatePerMile').value) || 6.50,
+        fuelSurcharge:     parseFloat(document.getElementById('fuelSurcharge').value)   || 45,
+        weightSurcharges: {
+          under5000:      parseFloat(document.getElementById('w-under5000').value)      || 0,
+          '5000to10000':  parseFloat(document.getElementById('w-5000to10000').value)    || 0,
+          '10000to20000': parseFloat(document.getElementById('w-10000to20000').value)   || 0,
+          '20000to26000': parseFloat(document.getElementById('w-20000to26000').value)   || 0,
+          over26000:      parseFloat(document.getElementById('w-over26000').value)      || 0,
+        },
+        priceDisplayMode:  priceMode,
+        priceRangePercent: parseInt(document.getElementById('priceRangePercent').value) || 10,
+      };
+      try {
+        await fetch('/api/pricing-config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        showToast('Rates saved successfully');
+      } catch (err) { showToast('Error saving rates'); }
+    }
+
+    // ── Customers ──
+    let customers = [];
+
+    async function loadCustomers() {
+      try {
+        customers = await fetch('/api/customers').then(r => r.json());
+        renderCustomers();
+      } catch (err) { console.error('Failed to load customers:', err); }
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderCustomers() {
+      const tbody = document.getElementById('customer-tbody');
+      if (customers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-table">No customers added yet. Add your first customer below.</div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = customers.map(c => `
+        <tr id="row-${c.id}">
+          <td><strong>${esc(c.companyName)}</strong></td>
+          <td>${esc(c.contactName || '—')}</td>
+          <td>${esc(c.phone || '—')}</td>
+          <td>${c.ratePerMile ? `$${Number(c.ratePerMile).toFixed(2)}/mi` : '<span style="color:#3a5a7a">Standard</span>'}</td>
+          <td style="max-width:180px;color:#8aabbf">${esc(c.notes || '—')}</td>
+          <td>
+            <div class="td-actions">
+              <button class="btn-secondary" onclick="startEdit('${c.id}')">Edit</button>
+              <button class="btn-danger" onclick="confirmDelete('${c.id}','${esc(c.companyName)}')">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    function startEdit(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      const row = document.getElementById('row-' + id);
+      row.classList.add('edit-row');
+      row.innerHTML = `
+        <td><input type="text" id="e-company-${id}" value="${esc(c.companyName)}" placeholder="Company Name" /></td>
+        <td><input type="text" id="e-contact-${id}" value="${esc(c.contactName||'')}" placeholder="Contact Name" /></td>
+        <td><input type="tel"  id="e-phone-${id}"   value="${esc(c.phone||'')}" placeholder="Phone" /></td>
+        <td>
+          <div class="input-prefix"><span>$</span>
+            <input type="number" id="e-rate-${id}" step="0.25" min="0" value="${c.ratePerMile ?? ''}" placeholder="Std" />
+          </div>
+        </td>
+        <td><textarea id="e-notes-${id}" rows="2">${esc(c.notes||'')}</textarea></td>
+        <td>
+          <div class="td-actions">
+            <button class="btn-primary" onclick="saveEdit('${id}')">Save</button>
+            <button class="btn-secondary" onclick="loadCustomers()">Cancel</button>
+          </div>
+        </td>`;
+    }
+
+    async function saveEdit(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      const updated = {
+        ...c,
+        companyName:   document.getElementById('e-company-' + id).value.trim(),
+        contactName:   document.getElementById('e-contact-' + id).value.trim(),
+        phone:         document.getElementById('e-phone-'   + id).value.trim(),
+        ratePerMile:   document.getElementById('e-rate-'    + id).value || null,
+        notes:         document.getElementById('e-notes-'   + id).value.trim(),
+      };
+      try {
+        await fetch(`/api/customers/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updated) });
+        showToast('Customer updated');
+        loadCustomers();
+      } catch (err) { showToast('Error saving customer'); }
+    }
+
+    function confirmDelete(id, name) {
+      if (!confirm(`Remove "${name}" from your customer list?`)) return;
+      deleteCustomer(id);
+    }
+
+    async function deleteCustomer(id) {
+      try {
+        await fetch(`/api/customers/${id}`, { method: 'DELETE' });
+        showToast('Customer removed');
+        loadCustomers();
+      } catch (err) { showToast('Error removing customer'); }
+    }
+
+    async function addCustomer() {
+      const companyName = document.getElementById('new-companyName').value.trim();
+      if (!companyName) { alert('Company name is required.'); return; }
+      const body = {
+        companyName,
+        contactName:   document.getElementById('new-contactName').value.trim(),
+        phone:         document.getElementById('new-phone').value.trim(),
+        email:         document.getElementById('new-email').value.trim(),
+        billingEmail:  document.getElementById('new-billingEmail').value.trim(),
+        ratePerMile:   document.getElementById('new-ratePerMile').value   || null,
+        fuelSurcharge: document.getElementById('new-fuelSurcharge').value || null,
+        notes:         document.getElementById('new-notes').value.trim(),
+        active: true,
+      };
+      try {
+        await fetch('/api/customers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        showToast('Customer saved');
+        ['companyName','contactName','phone','email','billingEmail','ratePerMile','fuelSurcharge','notes'].forEach(f => {
+          document.getElementById('new-' + f).value = '';
+        });
+        loadCustomers();
+      } catch (err) { showToast('Error saving customer'); }
+    }
+
+    loadRates();
+    loadCustomers();
+  </script>
+</body>
+</html>

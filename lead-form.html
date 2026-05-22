@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hot Shot Load Request</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0B1F3A;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px 48px;
+    }
+
+    .card {
+      background-color: #112642;
+      border: 1px solid #1e3a5c;
+      border-radius: 12px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.5);
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #E8600A;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+
+    h1 { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+    h1 span { color: #E8600A; }
+
+    p.subtitle { font-size: 14px; color: #8aabbf; margin-bottom: 28px; line-height: 1.6; }
+
+    .section-divider {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #E8600A;
+      border-top: 1px solid #1e3a5c;
+      padding-top: 20px;
+      margin: 20px 0 16px;
+    }
+
+    .row { display: flex; gap: 14px; }
+    .row .form-group { flex: 1; min-width: 0; }
+    .form-group { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #8aabbf;
+      margin-bottom: 6px;
+    }
+
+    label .opt { font-weight: 400; color: #4a6a80; text-transform: none; letter-spacing: 0; }
+
+    input, select, textarea {
+      width: 100%;
+      background-color: #0d2036;
+      border: 1px solid #1e3a5c;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 16px;
+      padding: 13px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+      font-family: inherit;
+    }
+
+    input::placeholder, textarea::placeholder { color: #3a5a70; }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238aabbf' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    select option { background-color: #0d2036; }
+    textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: #E8600A; }
+    input.error, select.error, textarea.error { border-color: #cc3333; }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.5) sepia(1) saturate(2) hue-rotate(180deg);
+      cursor: pointer;
+    }
+
+    .field-error { display: none; color: #ff6666; font-size: 11px; margin-top: 4px; padding-left: 2px; }
+    .field-error.visible { display: block; }
+
+    /* ── Radio toggle ── */
+    .radio-group { display: flex; flex-direction: column; gap: 10px; }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: #0d2036;
+      border: 1px solid #1e3a5c;
+      border-radius: 8px;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+      user-select: none;
+    }
+
+    .radio-option:hover { border-color: #E8600A; }
+
+    .radio-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      padding: 0;
+      accent-color: #E8600A;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .radio-option.selected {
+      border-color: #E8600A;
+      background-color: #142a45;
+    }
+
+    .radio-option-label {
+      font-size: 14px;
+      color: #c0d4e8;
+      font-weight: 500;
+      line-height: 1.3;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* ── Conditional company dropdown ── */
+    #company-group {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.3s ease, opacity 0.25s ease, margin-bottom 0.3s ease;
+      margin-bottom: 0;
+    }
+
+    #company-group.visible {
+      max-height: 120px;
+      opacity: 1;
+      margin-bottom: 16px;
+    }
+
+    /* ── SMS consent ── */
+    .consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background-color: #0d2036;
+      border: 1px solid #1e3a5c;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .consent-box:hover { border-color: #E8600A; }
+    .consent-box.error-border { border-color: #cc3333; }
+
+    .consent-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      margin-top: 2px;
+      accent-color: #E8600A;
+      cursor: pointer;
+      padding: 0;
+      border: none;
+      background: none;
+      -webkit-appearance: auto;
+    }
+
+    .consent-icon {
+      font-size: 16px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .consent-text {
+      font-size: 12px;
+      color: #8aabbf;
+      line-height: 1.6;
+    }
+
+    .consent-text strong { color: #c0d4e8; font-weight: 600; }
+
+    .consent-error {
+      display: none;
+      color: #ff6666;
+      font-size: 11px;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .consent-error.visible { display: block; }
+
+    /* ── Submit button ── */
+    button[type="submit"] {
+      width: 100%;
+      background-color: #E8600A;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      padding: 18px;
+      cursor: pointer;
+      margin-top: 10px;
+      min-height: 56px;
+      transition: background-color 0.2s, transform 0.1s;
+      -webkit-appearance: none;
+      font-family: inherit;
+    }
+
+    button[type="submit"]:hover { background-color: #cf540a; }
+    button[type="submit"]:active { transform: scale(0.98); }
+
+    .disclaimer { font-size: 11px; color: #3a5a70; text-align: center; margin-top: 14px; line-height: 1.5; }
+
+    #success-message {
+      display: none;
+      background-color: #0a2a1a;
+      border: 1px solid #1a5a30;
+      border-radius: 8px;
+      color: #44cc77;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      padding: 24px 20px;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 18px; }
+      h1 { font-size: 22px; }
+      .row { flex-direction: column; gap: 0; }
+      .row .form-group { flex: none; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">24/7 Dispatch Available</div>
+    <h1>Need a Load Moved <span>Fast?</span></h1>
+    <p class="subtitle">Submit your load details below and our dispatcher will confirm availability within 60 seconds.</p>
+
+    <form id="lead-form" novalidate>
+
+      <div class="section-divider">Contact Info</div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <input type="text" id="firstName" name="firstName" placeholder="John" autocomplete="given-name" />
+          <span class="field-error" id="firstName-error">This field is required.</span>
+        </div>
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <input type="text" id="lastName" name="lastName" placeholder="Smith" autocomplete="family-name" />
+          <span class="field-error" id="lastName-error">This field is required.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="(713) 555-0100" autocomplete="tel" inputmode="tel" maxlength="14" />
+        <span class="field-error" id="phone-error">Please enter a valid 10-digit phone number.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="john@company.com" autocomplete="email" inputmode="email" />
+        <span class="field-error" id="email-error">Please enter a valid email address.</span>
+      </div>
+
+      <div class="section-divider">Load Details</div>
+
+      <div class="form-group">
+        <label for="pickupLocation">Pickup Location</label>
+        <input type="text" id="pickupLocation" name="pickupLocation" placeholder="City, TX or full address" />
+        <span class="field-error" id="pickupLocation-error">This field is required.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="deliveryLocation">Delivery Location</label>
+        <input type="text" id="deliveryLocation" name="deliveryLocation" placeholder="City, TX or full address" />
+        <span class="field-error" id="deliveryLocation-error">This field is required.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="loadType">Load Type</label>
+        <select id="loadType" name="loadType">
+          <option value="">Select Load Type</option>
+          <option value="Oilfield Equipment">Oilfield Equipment</option>
+          <option value="Pipe & Tubulars">Pipe &amp; Tubulars</option>
+          <option value="Heavy Machinery">Heavy Machinery</option>
+          <option value="Construction Materials">Construction Materials</option>
+          <option value="Industrial Parts">Industrial Parts</option>
+          <option value="Hazardous Materials">Hazardous Materials</option>
+          <option value="General Freight">General Freight</option>
+          <option value="Other">Other</option>
+        </select>
+        <span class="field-error" id="loadType-error">This field is required.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="estimatedWeight">Estimated Weight</label>
+        <select id="estimatedWeight" name="estimatedWeight">
+          <option value="">Select Weight Range</option>
+          <option value="Under 5,000 lbs">Under 5,000 lbs</option>
+          <option value="5,000 - 10,000 lbs">5,000 – 10,000 lbs</option>
+          <option value="10,000 - 20,000 lbs">10,000 – 20,000 lbs</option>
+          <option value="20,000 - 26,000 lbs">20,000 – 26,000 lbs</option>
+          <option value="Over 26,000 lbs">Over 26,000 lbs</option>
+        </select>
+        <span class="field-error" id="estimatedWeight-error">This field is required.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="dateNeeded">Date Needed</label>
+        <input type="date" id="dateNeeded" name="dateNeeded" />
+        <span class="field-error" id="dateNeeded-error">This field is required.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="specialInstructions">Special Instructions <span class="opt">(optional)</span></label>
+        <textarea id="specialInstructions" name="specialInstructions" placeholder="Gate codes, hazmat details, fragile cargo, or anything else we should know"></textarea>
+      </div>
+
+      <div class="section-divider">Customer Status</div>
+
+      <div class="form-group">
+        <label>Have you worked with us before?</label>
+        <div class="radio-group">
+          <label class="radio-option" id="radio-no-label">
+            <input type="radio" name="isExistingCustomer" id="radio-no" value="false" checked />
+            <span class="radio-option-label">No — This is my first request</span>
+          </label>
+          <label class="radio-option" id="radio-yes-label">
+            <input type="radio" name="isExistingCustomer" id="radio-yes" value="true" />
+            <span class="radio-option-label">Yes — I'm an existing customer</span>
+          </label>
+        </div>
+        <span class="field-error" id="isExistingCustomer-error">Please select an option.</span>
+      </div>
+
+      <div id="company-group">
+        <label for="selectedCompany">Select your company</label>
+        <select id="selectedCompany" name="selectedCompany">
+          <option value="">Select your company...</option>
+        </select>
+        <span class="field-error" id="selectedCompany-error">Please select your company.</span>
+      </div>
+
+      <label class="consent-box" id="consent-box">
+        <input type="checkbox" id="smsConsent" name="smsConsent" />
+        <span class="consent-icon">🛡</span>
+        <span class="consent-text">
+          <strong>By submitting this form</strong> I agree to receive text message updates
+          about my load request from this company. Message and data rates may apply.
+          Reply <strong>STOP</strong> to opt out.
+        </span>
+      </label>
+      <div class="consent-error" id="smsConsent-error">You must agree to receive text updates to submit.</div>
+
+      <button type="submit">Submit Load Request</button>
+
+      <p class="disclaimer">
+        By submitting you agree to be contacted by our dispatch team via phone, text, and email.
+      </p>
+    </form>
+
+    <div id="success-message">
+      Load request received — we'll confirm availability shortly.
+    </div>
+  </div>
+
+  <script>
+    // ── Phone formatting ──
+    document.getElementById('phone').addEventListener('input', function () {
+      const d = this.value.replace(/\D/g, '').slice(0, 10);
+      if (d.length <= 3) this.value = d;
+      else if (d.length <= 6) this.value = `(${d.slice(0,3)}) ${d.slice(3)}`;
+      else this.value = `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+    });
+
+    // ── Validation helpers ──
+    function showErr(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('error');
+      const err = document.getElementById(id + '-error');
+      if (err) err.classList.add('visible');
+    }
+    function clearErr(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('error');
+      const err = document.getElementById(id + '-error');
+      if (err) err.classList.remove('visible');
+    }
+    function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function isValidPhone(v) { return v.replace(/\D/g, '').length === 10; }
+
+    const baseRequired = ['firstName','lastName','phone','email','pickupLocation','deliveryLocation','loadType','estimatedWeight','dateNeeded'];
+    baseRequired.forEach(id => {
+      document.getElementById(id).addEventListener('input',  () => clearErr(id));
+      document.getElementById(id).addEventListener('change', () => clearErr(id));
+    });
+    document.getElementById('selectedCompany').addEventListener('change', () => clearErr('selectedCompany'));
+
+    // ── Radio toggle ──
+    const radioYes   = document.getElementById('radio-yes');
+    const radioNo    = document.getElementById('radio-no');
+    const compGroup  = document.getElementById('company-group');
+    const compSelect = document.getElementById('selectedCompany');
+
+    function updateRadioStyle() {
+      document.getElementById('radio-yes-label').classList.toggle('selected', radioYes.checked);
+      document.getElementById('radio-no-label').classList.toggle('selected',  radioNo.checked);
+    }
+
+    function setCompanyVisible(show) {
+      if (show) {
+        compGroup.classList.add('visible');
+        compSelect.required = true;
+      } else {
+        compGroup.classList.remove('visible');
+        compSelect.required = false;
+        compSelect.value = '';
+        clearErr('selectedCompany');
+      }
+    }
+
+    radioYes.addEventListener('change', () => { updateRadioStyle(); setCompanyVisible(true); });
+    radioNo.addEventListener('change',  () => { updateRadioStyle(); setCompanyVisible(false); });
+
+    // Default "No" selected styling
+    updateRadioStyle();
+
+    // ── Load customers from API ──
+    async function loadCustomers() {
+      try {
+        const res = await fetch('/api/customers');
+        const customers = await res.json();
+        const active = customers.filter(c => c.active !== false);
+        active.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.companyName;
+          opt.textContent = c.companyName;
+          compSelect.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Failed to load customers:', err);
+      }
+    }
+    loadCustomers();
+
+    // ── Form submit ──
+    document.getElementById('lead-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const vals = {};
+      baseRequired.forEach(id => { vals[id] = document.getElementById(id).value.trim(); });
+      vals.specialInstructions  = document.getElementById('specialInstructions').value.trim();
+      vals.isExistingCustomer   = radioYes.checked;
+      vals.selectedCompany      = vals.isExistingCustomer ? compSelect.value : '';
+
+      let valid = true;
+
+      baseRequired.forEach(id => {
+        if (!vals[id]) { showErr(id); valid = false; }
+        else clearErr(id);
+      });
+
+      if (vals.email && !isValidEmail(vals.email))   { showErr('email'); valid = false; }
+      if (vals.phone && !isValidPhone(vals.phone))   { showErr('phone'); valid = false; }
+      if (vals.isExistingCustomer && !vals.selectedCompany) { showErr('selectedCompany'); valid = false; }
+
+      const consentChecked = document.getElementById('smsConsent').checked;
+      if (!consentChecked) {
+        document.getElementById('consent-box').classList.add('error-border');
+        document.getElementById('smsConsent-error').classList.add('visible');
+        valid = false;
+      } else {
+        document.getElementById('consent-box').classList.remove('error-border');
+        document.getElementById('smsConsent-error').classList.remove('visible');
+      }
+
+      if (!valid) return;
+
+      try {
+        await fetch('/submit-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(vals),
+        });
+      } catch (err) {
+        console.error('Submit error:', err);
+      } finally {
+        document.getElementById('lead-form').style.display = 'none';
+        document.getElementById('success-message').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.env
+node_modules/
+leads.json
+customers.json
+pricing-config.json
