@@ -2,9 +2,11 @@ require('dotenv').config();
 const path   = require('path');
 const fs     = require('fs');
 const crypto = require('crypto');
-const express    = require('express');
-const nodemailer = require('nodemailer');
-const twilio     = require('twilio');
+const express  = require('express');
+const sgMail   = require('@sendgrid/mail');
+const twilio   = require('twilio');
+
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 // ── File paths ──
 const LEADS_FILE     = path.join(__dirname, 'leads.json');
@@ -130,14 +132,19 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true,
-  auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-});
+const FROM_EMAIL = 'dispatch@riosaiautomations.com';
 
-function fromAddr(name) { return `"${name}" <${process.env.EMAIL_USER}>`; }
+function fromAddr(name) { return { name, email: FROM_EMAIL }; }
+
+async function sendEmail({ from, replyTo, to, subject, text }) {
+  await sgMail.send({
+    from,
+    replyTo,
+    to,
+    subject,
+    text,
+  });
+}
 
 const twilioReady =
   process.env.TWILIO_ACCOUNT_SID &&
@@ -247,9 +254,9 @@ app.post('/submit-lead', async (req, res) => {
   // 1. Welcome email to customer
   try {
     console.log('[1/4] Sending welcome email...');
-    await transporter.sendMail({
+    await sendEmail({
       from: fromAddr(companyName),
-      replyTo: process.env.EMAIL_USER,
+      replyTo: FROM_EMAIL,
       to: email,
       subject: `Load request received — ${companyName}`,
       text:
@@ -283,7 +290,7 @@ app.post('/submit-lead', async (req, res) => {
   // 3. Owner notification email
   try {
     console.log('[3/4] Sending owner email...');
-    await transporter.sendMail({
+    await sendEmail({
       from: fromAddr(companyName),
       replyTo: email,
       to: ownerEmail,
@@ -389,9 +396,9 @@ function scheduleDailySummary() {
       `Cancelled:           ${counts['cancelled']}\n` +
       followSection;
 
-    transporter.sendMail({
+    sendEmail({
       from: fromAddr(companyName),
-      replyTo: process.env.EMAIL_USER,
+      replyTo: FROM_EMAIL,
       to: ownerEmail,
       subject: `Daily dispatch summary — ${companyName} — ${todayStr}`,
       text: body,
